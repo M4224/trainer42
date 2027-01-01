@@ -85,7 +85,7 @@
   <text x="1295" y="225" class="cardText">Flex Consumption</text>
   <text x="1295" y="254" class="cardText">Öffentlicher HTTPS-Zugang</text>
   <text x="1295" y="280" class="cardText">Entra ID · optional IP-Allowlist</text>
-  <text x="1295" y="306" class="cardText">VNet-Integration nur outbounde</text>
+  <text x="1295" y="306" class="cardText">VNet-Integration nur ausgehend</text>
 
   <!-- Foundry Managed VNet -->
   <rect x="1250" y="380" width="490" height="220" rx="18" fill="#f0fff4" stroke="#2f855a" stroke-width="2" stroke-dasharray="9 7"/>
@@ -121,7 +121,7 @@
 
   <path d="M605 450 V480 H780 V1104" class="blue"/>
   <path d="M1270 300 H1220 V700 H780 V625 H745" class="blue" marker-end="url(#arrowBlue)"/>
-  <text x="930" y="685" text-anchor="middle" class="label" fill="#2b6cb0">VNet-Integration · outbounde</text>
+  <text x="930" y="685" text-anchor="middle" class="label" fill="#2b6cb0">VNet-Integration · ausgehend</text>
   <text x="762" y="710" text-anchor="middle" class="small" fill="#2b6cb0" transform="rotate(-90 762 710)">Private DNS · HTTPS 443</text>
 
   <path d="M780 864 H800" class="blue" marker-end="url(#arrowBlue)"/>
