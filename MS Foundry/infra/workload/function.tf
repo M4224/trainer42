@@ -137,11 +137,12 @@ resource "azapi_resource" "function" {
   ]
 }
 
-resource "azapi_resource" "function_auth_settings" {
-  type                      = "Microsoft.Web/sites/config@2022-09-01"
-  name                      = "authsettingsV2"
-  parent_id                 = azapi_resource.function.id
-  schema_validation_enabled = false
+# authsettingsV2 wird von Azure automatisch mit der Function angelegt.
+# Daher nur ihre Properties aktualisieren, nicht die Singleton-Ressource neu erstellen.
+# Beim Destroy von azapi_update_resource bleiben diese Einstellungen in Azure bestehen.
+resource "azapi_update_resource" "function_auth_settings" {
+  type        = "Microsoft.Web/sites/config@2022-09-01"
+  resource_id = "${azapi_resource.function.id}/config/authsettingsV2"
 
   body = {
     properties = {
