@@ -7,33 +7,11 @@ Kostengünstige, sichere Bereitstellung eines Microsoft-Foundry-Backends (Azure 
 
 ## Architektur-Überblick
 
-```text
-Internet
-   | HTTPS
-   v
-[Azure Functions – Flex Consumption]  <- einzige öffentliche Komponente
-   | Entra-ID-Auth (Easy Auth), optional IP-Allowlist
-   | VNet-Integration -> Subnet "functions-integration"
-   v
-VNet
- +-- Subnet "functions-integration" (delegiert für Functions)
- +-- Subnet "private-endpoints"
- |     +-- Private Endpoint -> Microsoft Foundry / AI Services
- |     +-- Private Endpoint -> Storage Account
- |     +-- Private Endpoint -> Key Vault
- +-- Private DNS Zones (privatelink...)
- +-- NSGs für Functions-Integration und Private Endpoints
+![MS-Foundry-Architektur](./architecture.svg)
 
-Foundry Outbound:
- - Managed VNet: Allow Only Approved Outbound
- - Start mit Service Tags und Managed Private Endpoints
- - Keine FQDN-Outbound-Regeln und daher keine Firewall eingeplant
+[SVG in voller Größe öffnen](./architecture.svg)
 
-Querschnitt:
- - Monitoring: Log Analytics + Application Insights
- - Identity:   User-Assigned Managed Identity (keine Keys im Code)
- - Kosten:     Azure Budgets + Cost Alerts
-```
+Die Darstellung trennt externe Systeme, das Kunden-VNet und die außerhalb des VNet liegenden PaaS-Dienste. Private Endpoints und Private DNS liegen im Kunden-VNet; das Foundry Managed VNet ist separat als Microsoft-managed markiert.
 
 ## Entscheidungen
 
@@ -46,7 +24,8 @@ Querschnitt:
 ### 2. Netzwerksicherheit
 - Foundry ist PaaS und wird über **Private Endpoints + Managed VNet** angebunden; öffentlicher Netzwerkzugriff wird deaktiviert.
 - **Storage Account** und **Key Vault** ebenfalls nur über Private Endpoints erreichbar, Public Access aus.
-- **Einzige öffentliche Komponente:** Azure Functions mit obligatorischer **Entra-ID-Authentifizierung**, optional **IP-Allowlist**.
+- **Einzige öffentlich eingehend erreichbare Anwendungskomponente:** Azure Functions mit obligatorischer **Entra-ID-Authentifizierung**, optional **IP-Allowlist**.
+- Der Runner besitzt eine öffentliche IP **ausschließlich für ausgehenden Traffic**; eine NSG denied eingehenden Traffic vollständig.
 - Functions erhält **VNet-Integration in ein eigenes, delegiertes Subnet**. Private Endpoints liegen in einem separaten Subnet.
 - Durchgängig **Managed Identity**; Secrets ausschließlich im Key Vault, keine Schlüssel im Code.
 
@@ -56,7 +35,9 @@ Querschnitt:
 - Microsoft Foundry + AI Services
 - Storage Account (privat)
 - Key Vault (privat)
-- VNet mit getrennten Subnets für Functions-Integration und Private Endpoints
+- VNet mit getrennten Subnets für Runner, Functions-Integration und Private Endpoints
+- Self-hosted Runner-VM mit Public IP nur für Outbound und NSG Inbound deny
+- Separater Terraform-State-Storage (privat)
 - NSGs und Private DNS Zones
 - Azure Functions (Flex Consumption) mit VNet-Integration
 - Log Analytics Workspace + Application Insights
@@ -68,6 +49,7 @@ Querschnitt:
 - Container Registry (eigene Images)
 - Defender for Cloud
 - Azure Firewall (nur wenn FQDN-Filterung oder zentrale Egress-Kontrolle erforderlich wird)
+- Azure Bastion und NAT Gateway (initial nicht erforderlich)
 - APIM (siehe Entscheidung 1)
 
 ### 4. Outbound und Egress
@@ -83,11 +65,22 @@ Querschnitt:
 - Das Managed-VNet-Feature selbst ist kostenlos; **Private Link und Datenübertragung können weiterhin Kosten verursachen**.
 - Vor dem Deployment müssen die tatsächlich benötigten Service Tags und FQDNs für das geplante Agent-Setup validiert werden. Falls FQDN-Regeln erforderlich sind, ist die Firewall-Entscheidung (Basic oder Standard) vorher erneut zu treffen.
 
+### 5. Terraform-Deployment – Cheap-Empfehlung
+- **Self-hosted Linux-Runner-VM** in einem eigenen Subnet **runner**.
+- **Public IP nur für ausgehenden Traffic**; NSG mit **Inbound deny** und keinen geöffneten eingehenden Ports.
+- Initial **kein Bastion, kein NAT Gateway und keine Firewall**.
+- Der Runner benötigt ausgehend Zugriff auf GitHub, Azure Resource Manager sowie private State- und Daten-Endpoints. Die Public IP ist die gewählte explizite Outbound-Methode.
+- Administration primär durch reproduzierbares Neu-Deployment mit Terraform statt dauerhaftem SSH. Bei interaktivem Bedarf später VPN, Jump Host oder Bastion.
+- **Terraform State** in einem separaten privaten Storage Account mit Private Endpoint, Entra ID, Versioning, Soft Delete und nativem Locking.
+- **AzureRM plus AzAPI** für Foundry und neuere Network-Properties; Authentifizierung per Managed Identity oder GitHub OIDC.
+- Kosten entstehen durch VM, Disk, Public IP, Private Link und Datenübertragung. Start/Stop spart Compute; Disk und eine zugeordnete Public IP können weiter kosten.
+
 ## Offene Punkte / nächste Schritte
 - Benötigte Service Tags und FQDNs für das konkrete Foundry-/Agent-Setup dokumentieren und testen
 - Externe Internet-Abhängigkeiten der Function inventarisieren
 - IP-Allowlist für Functions: ja/nein und welche CIDRs?
 - Region und Redundanz (LRS/ZRS) festlegen
 - Subnet-Größen und Delegierung für Functions festlegen
-- Deployment als IaC (Bicep/Terraform) für Reproduzierbarkeit
+- Terraform-Pipeline mit GitHub Actions, OIDC oder Managed Identity und privatem State umsetzen
+- Runner-Outbound zu GitHub und ARM sowie NSG Inbound deny testen
 - Schwellenwerte für Budgets/Cost Alerts definieren
