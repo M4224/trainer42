@@ -56,13 +56,12 @@ resource "azurerm_private_dns_zone" "this" {
 }
 
 resource "azurerm_private_dns_zone_virtual_network_link" "this" {
-  for_each              = local.private_dns_zones
-  name                  = "${data.terraform_remote_state.vnet.outputs.vnet_name}-link"
-  resource_group_name   = data.azurerm_resource_group.network.name
-  private_dns_zone_name = azurerm_private_dns_zone.this[each.key].name
-  virtual_network_id    = data.terraform_remote_state.vnet.outputs.vnet_id
-  registration_enabled  = false
-  tags                  = var.tags
+  for_each             = local.private_dns_zones
+  name                 = "${data.terraform_remote_state.vnet.outputs.vnet_name}-link"
+  private_dns_zone_id  = azurerm_private_dns_zone.this[each.key].id
+  virtual_network_id   = data.terraform_remote_state.vnet.outputs.vnet_id
+  registration_enabled = false
+  tags                 = var.tags
 }
 
 resource "azurerm_private_endpoint" "pre_function" {
