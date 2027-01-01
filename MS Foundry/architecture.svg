@@ -1,146 +1,176 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1320" viewBox="0 0 1800 1320" role="img" aria-labelledby="title desc">
   <title id="title">MS Foundry Secure Cheap Architecture</title>
-  <desc id="desc">Architektur mit GitHub Actions, self-hosted Runner, Azure Functions, privaten Endpoints, Terraform State und Microsoft Foundry Managed VNet.</desc>
+  <desc id="desc">Übersichtliche Architektur mit getrennten horizontalen Pfeilbahnen für Runtime und Terraform-Deployment.</desc>
   <defs>
     <marker id="arrowBlue" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#2b6cb0"/></marker>
     <marker id="arrowGreen" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#2f855a"/></marker>
     <marker id="arrowOrange" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#c05621"/></marker>
+    <marker id="arrowPurple" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#6b46c1"/></marker>
     <style>
       .title { font: 700 34px Inter, Segoe UI, Arial, sans-serif; fill: #172b4d; }
       .subtitle { font: 18px Inter, Segoe UI, Arial, sans-serif; fill: #5e6c84; }
-      .zone { font: 700 23px Inter, Segoe UI, Arial, sans-serif; fill: #172b4d; }
+      .section { font: 700 24px Inter, Segoe UI, Arial, sans-serif; fill: #172b4d; }
+      .zone { font: 700 22px Inter, Segoe UI, Arial, sans-serif; fill: #172b4d; }
       .zoneSub { font: 15px Inter, Segoe UI, Arial, sans-serif; fill: #5e6c84; }
-      .cardTitle { font: 700 20px Inter, Segoe UI, Arial, sans-serif; fill: #172b4d; }
+      .cardTitle { font: 700 19px Inter, Segoe UI, Arial, sans-serif; fill: #172b4d; }
       .cardText { font: 15px Inter, Segoe UI, Arial, sans-serif; fill: #42526e; }
       .small { font: 13px Inter, Segoe UI, Arial, sans-serif; fill: #5e6c84; }
-      .label { font: 700 15px Inter, Segoe UI, Arial, sans-serif; fill: #42526e; }
+      .label { font: 700 14px Inter, Segoe UI, Arial, sans-serif; fill: #42526e; }
       .subnet { fill: #ffffff; stroke: #9aa5b1; stroke-width: 1.5; }
       .blue { stroke: #2b6cb0; stroke-width: 3; fill: none; }
       .green { stroke: #2f855a; stroke-width: 3; fill: none; }
       .orange { stroke: #c05621; stroke-width: 3; fill: none; }
+      .purple { stroke: #6b46c1; stroke-width: 3; fill: none; }
     </style>
   </defs>
 
   <rect width="1800" height="1320" fill="#f6f8fb"/>
-  <text x="60" y="60" class="title">MS Foundry – Secure Cheap Architecture</text>
-  <text x="60" y="96" class="subtitle">Terraform und GitHub Actions · Functions Flex Consumption · Private Endpoints · Foundry Managed VNet</text>
+  <text x="50" y="58" class="title">MS Foundry – Secure Cheap Architecture</text>
+  <text x="50" y="94" class="subtitle">Getrennte Pfeilbahnen für Runtime und Deployment · Private Endpoints · Foundry Managed VNet</text>
 
-  <!-- Externe Systeme -->
-  <rect x="60" y="170" width="280" height="120" rx="16" fill="#ffffff" stroke="#6b46c1" stroke-width="2"/>
-  <text x="85" y="207" class="cardTitle">GitHub Actions</text>
-  <text x="85" y="237" class="cardText">Terraform plan / apply</text>
-  <text x="85" y="264" class="small">OIDC oder Managed Identity</text>
-  <text x="60" y="318" class="label" fill="#6b46c1">Runner-Poll: HTTPS outbound</text>
+  <!-- Runtime-Beschriftung -->
+  <text x="50" y="145" class="section">1 · Runtime</text>
 
-  <rect x="60" y="350" width="280" height="110" rx="16" fill="#fffaf0" stroke="#c05621" stroke-width="2"/>
-  <text x="85" y="387" class="cardTitle">Users / Clients</text>
-  <text x="85" y="418" class="cardText">HTTPS + Entra ID</text>
+  <!-- Externe Runtime-Quellen -->
+  <rect x="40" y="340" width="240" height="110" rx="16" fill="#fffaf0" stroke="#c05621" stroke-width="2"/>
+  <text x="160" y="382" text-anchor="middle" class="cardTitle">Users / Clients</text>
+  <text x="160" y="412" text-anchor="middle" class="cardText">HTTPS + Entra ID</text>
+
+  <!-- Function außerhalb des Kunden-VNet -->
+  <rect x="340" y="310" width="300" height="170" rx="18" fill="#fffaf0" stroke="#c05621" stroke-width="2.5"/>
+  <text x="490" y="345" text-anchor="middle" class="cardTitle">Azure Functions</text>
+  <text x="490" y="374" text-anchor="middle" class="cardText">Flex Consumption</text>
+  <text x="490" y="402" text-anchor="middle" class="cardText">Öffentlicher HTTPS-Zugang</text>
+  <text x="490" y="430" text-anchor="middle" class="small">Entra ID · optional IP-Allowlist</text>
+  <text x="490" y="456" text-anchor="middle" class="small">VNet-Integration nur ausgehend</text>
 
   <!-- Kunden-VNet -->
-  <rect x="400" y="150" width="800" height="1090" rx="24" fill="#edf4ff" stroke="#4c78a8" stroke-width="2.5"/>
-  <text x="435" y="195" class="zone">Customer VNet</text>
-  <text x="435" y="223" class="zoneSub">Private DNS Zones · NSGs · kein Bastion · kein NAT Gateway · keine Firewall</text>
+  <rect x="700" y="150" width="700" height="950" rx="24" fill="#edf4ff" stroke="#4c78a8" stroke-width="2.5"/>
+  <text x="730" y="190" class="zone">Customer VNet</text>
+  <text x="730" y="216" class="zoneSub">Private DNS · NSGs · kein Bastion · kein NAT · keine Firewall</text>
+
+  <!-- Functions-Integration -->
+  <rect x="730" y="300" width="280" height="170" rx="16" class="subnet"/>
+  <text x="750" y="330" class="label">subnet: functions-integration</text>
+  <rect x="755" y="350" width="230" height="90" rx="14" fill="#ebf8ff" stroke="#2b6cb0" stroke-width="2"/>
+  <text x="870" y="382" text-anchor="middle" class="cardTitle">VNet-Integration</text>
+  <text x="870" y="408" text-anchor="middle" class="cardText">delegiert · nur ausgehend</text>
+  <text x="870" y="431" text-anchor="middle" class="small">Private DNS · NSG :443</text>
+
+  <!-- Private Endpoints, durchgehend aligned mit Zielen -->
+  <rect x="1040" y="240" width="330" height="720" rx="16" class="subnet"/>
+  <text x="1060" y="270" class="label">subnet: private-endpoints</text>
+
+  <rect x="1070" y="300" width="270" height="64" rx="12" fill="#e6fffa" stroke="#2f855a" stroke-width="2"/>
+  <text x="1205" y="327" text-anchor="middle" class="cardText" font-weight="700">PE · Foundry</text>
+  <text x="1205" y="350" text-anchor="middle" class="small">privat · Public Access aus</text>
+
+  <rect x="1070" y="410" width="270" height="64" rx="12" fill="#e6fffa" stroke="#2f855a" stroke-width="2"/>
+  <text x="1205" y="437" text-anchor="middle" class="cardText" font-weight="700">PE · Storage</text>
+  <text x="1205" y="460" text-anchor="middle" class="small">privat · Public Access aus</text>
+
+  <rect x="1070" y="520" width="270" height="64" rx="12" fill="#e6fffa" stroke="#2f855a" stroke-width="2"/>
+  <text x="1205" y="547" text-anchor="middle" class="cardText" font-weight="700">PE · Key Vault</text>
+  <text x="1205" y="570" text-anchor="middle" class="small">privat · Secrets nur hier</text>
+
+  <line x1="1060" y1="640" x2="1350" y2="640" stroke="#cbd5e0" stroke-width="1.5"/>
+  <text x="1060" y="675" class="label">Deployment / Terraform State</text>
+
+  <rect x="1070" y="845" width="270" height="70" rx="12" fill="#e6fffa" stroke="#2f855a" stroke-width="2"/>
+  <text x="1205" y="873" text-anchor="middle" class="cardText" font-weight="700">PE · Terraform State</text>
+  <text x="1205" y="898" text-anchor="middle" class="small">separat · Versioning · Entra ID</text>
+
+  <!-- Runtime-Ziele rechts, exakt auf PE-Höhen -->
+  <rect x="1430" y="235" width="340" height="190" rx="18" fill="#f0fff4" stroke="#2f855a" stroke-width="2" stroke-dasharray="9 7"/>
+  <text x="1450" y="262" class="label">Foundry Managed VNet</text>
+  <rect x="1450" y="275" width="310" height="130" rx="14" fill="#ffffff" stroke="#2f855a" stroke-width="2"/>
+  <text x="1605" y="303" text-anchor="middle" class="cardTitle">Microsoft Foundry</text>
+  <text x="1605" y="329" text-anchor="middle" class="small">Public Network Access: Disabled</text>
+  <text x="1605" y="353" text-anchor="middle" class="cardText">Allow Only Approved Outbound</text>
+  <text x="1605" y="377" text-anchor="middle" class="small">Service Tags + Managed PE</text>
+  <text x="1605" y="397" text-anchor="middle" class="small">keine FQDN-Regeln / Firewall</text>
+
+  <rect x="1450" y="405" width="310" height="74" rx="14" fill="#ffffff" stroke="#2f855a" stroke-width="2"/>
+  <text x="1605" y="435" text-anchor="middle" class="cardTitle">Storage Account</text>
+  <text x="1605" y="460" text-anchor="middle" class="small">privat · Private Endpoint</text>
+
+  <rect x="1450" y="515" width="310" height="74" rx="14" fill="#ffffff" stroke="#2f855a" stroke-width="2"/>
+  <text x="1605" y="545" text-anchor="middle" class="cardTitle">Key Vault</text>
+  <text x="1605" y="570" text-anchor="middle" class="small">privat · Private Endpoint</text>
+
+  <!-- Deployment-Beschriftung und externe Systeme -->
+  <text x="50" y="740" class="section">2 · Deployment / Terraform</text>
+
+  <rect x="40" y="820" width="240" height="120" rx="16" fill="#ffffff" stroke="#6b46c1" stroke-width="2"/>
+  <text x="160" y="858" text-anchor="middle" class="cardTitle">GitHub Actions</text>
+  <text x="160" y="888" text-anchor="middle" class="cardText">Terraform plan / apply</text>
+  <text x="160" y="916" text-anchor="middle" class="small">OIDC oder Managed Identity</text>
 
   <!-- Runner-Subnet -->
-  <rect x="435" y="255" width="340" height="230" rx="16" class="subnet"/>
-  <text x="460" y="285" class="label">subnet: runner</text>
-  <rect x="465" y="310" width="280" height="140" rx="14" fill="#f3e8ff" stroke="#6b46c1" stroke-width="2"/>
-  <text x="605" y="340" text-anchor="middle" class="cardTitle">Self-hosted Runner VM</text>
-  <text x="605" y="368" text-anchor="middle" class="cardText">Linux · Terraform · Azure CLI</text>
-  <text x="605" y="397" text-anchor="middle" class="cardText">Public IP: nur Outbound</text>
-  <text x="605" y="425" text-anchor="middle" class="cardText">NSG: Inbound deny</text>
+  <rect x="730" y="780" width="280" height="180" rx="16" class="subnet"/>
+  <text x="750" y="810" class="label">subnet: runner</text>
+  <rect x="755" y="830" width="230" height="100" rx="14" fill="#f3e8ff" stroke="#6b46c1" stroke-width="2"/>
+  <text x="870" y="858" text-anchor="middle" class="cardTitle">Self-hosted Runner VM</text>
+  <text x="870" y="883" text-anchor="middle" class="small">Linux · Terraform · Azure CLI</text>
+  <text x="870" y="907" text-anchor="middle" class="small">Public IP nur Outbound · NSG deny inbound</text>
 
-  <!-- Functions-Integration-Subnet -->
-  <rect x="435" y="525" width="340" height="180" rx="16" class="subnet"/>
-  <text x="460" y="555" class="label">subnet: functions-integration</text>
-  <rect x="465" y="580" width="280" height="95" rx="14" fill="#ebf8ff" stroke="#2b6cb0" stroke-width="2"/>
-  <text x="605" y="610" text-anchor="middle" class="cardTitle">VNet-Integration</text>
-  <text x="605" y="638" text-anchor="middle" class="cardText">delegiert · nur Outbound</text>
-  <text x="605" y="663" text-anchor="middle" class="small">Private DNS + NSG :443</text>
+  <!-- ARM außerhalb des VNet, eigene untere Pfeilbahn -->
+  <rect x="340" y="960" width="300" height="100" rx="16" fill="#ffffff" stroke="#4c78a8" stroke-width="2"/>
+  <text x="490" y="995" text-anchor="middle" class="cardTitle">Azure Resource Manager</text>
+  <text x="490" y="1023" text-anchor="middle" class="cardText">management.azure.com</text>
+  <text x="490" y="1047" text-anchor="middle" class="small">Control Plane · HTTPS 443</text>
 
-  <!-- Private-Endpoint-Subnet -->
-  <rect x="435" y="745" width="730" height="455" rx="16" class="subnet"/>
-  <text x="460" y="780" class="label">subnet: private-endpoints</text>
-  <text x="460" y="805" class="small">Foundry · Storage · Key Vault · Terraform State</text>
+  <!-- Terraform State außerhalb des VNet -->
+  <rect x="1450" y="835" width="310" height="90" rx="14" fill="#ffffff" stroke="#2f855a" stroke-width="2"/>
+  <text x="1605" y="867" text-anchor="middle" class="cardTitle">Terraform State Storage</text>
+  <text x="1605" y="893" text-anchor="middle" class="small">separat · privat · Versioning</text>
+  <text x="1605" y="914" text-anchor="middle" class="small">Entra ID · natives Locking</text>
 
-  <rect x="800" y="835" width="330" height="58" rx="12" fill="#e6fffa" stroke="#2f855a" stroke-width="2"/>
-  <text x="825" y="861" class="cardText" font-weight="700">PE · Microsoft Foundry</text>
-  <text x="825" y="882" class="small">privat · Public Access aus</text>
+  <!-- Runtime-Pfeile: ausschließlich gerade, getrennte Bahnen -->
+  <path d="M280 395 H340" class="orange" marker-end="url(#arrowOrange)"/>
+  <text x="310" y="375" text-anchor="middle" class="small">HTTPS</text>
 
-  <rect x="800" y="915" width="330" height="58" rx="12" fill="#e6fffa" stroke="#2f855a" stroke-width="2"/>
-  <text x="825" y="941" class="cardText" font-weight="700">PE · Storage Account</text>
-  <text x="825" y="962" class="small">privat · Public Access aus</text>
+  <path d="M640 395 H755" class="blue" marker-end="url(#arrowBlue)"/>
+  <text x="697" y="375" text-anchor="middle" class="small">VNet-Integration</text>
 
-  <rect x="800" y="995" width="330" height="58" rx="12" fill="#e6fffa" stroke="#2f855a" stroke-width="2"/>
-  <text x="825" y="1021" class="cardText" font-weight="700">PE · Key Vault</text>
-  <text x="825" y="1042" class="small">privat · Secrets nur hier</text>
+  <!-- Verteiler sitzt in der freien Lücke zwischen den Subnets -->
+  <path d="M985 395 H1020 V332" class="blue"/>
+  <path d="M1020 332 V552" class="blue"/>
+  <path d="M1020 332 H1070" class="blue" marker-end="url(#arrowBlue)"/>
+  <path d="M1020 442 H1070" class="blue" marker-end="url(#arrowBlue)"/>
+  <path d="M1020 552 H1070" class="blue" marker-end="url(#arrowBlue)"/>
 
-  <rect x="800" y="1075" width="330" height="58" rx="12" fill="#e6fffa" stroke="#2f855a" stroke-width="2"/>
-  <text x="825" y="1101" class="cardText" font-weight="700">PE · Terraform State</text>
-  <text x="825" y="1122" class="small">separat · Versioning · Entra ID</text>
+  <path d="M1340 332 H1450" class="green" marker-end="url(#arrowGreen)"/>
+  <path d="M1340 442 H1450" class="green" marker-end="url(#arrowGreen)"/>
+  <path d="M1340 552 H1450" class="green" marker-end="url(#arrowGreen)"/>
+  <text x="1395" y="312" text-anchor="middle" class="small">privat</text>
+  <text x="1395" y="422" text-anchor="middle" class="small">privat</text>
+  <text x="1395" y="532" text-anchor="middle" class="small">privat</text>
 
-  <!-- Function als PaaS außerhalb des VNet -->
-  <rect x="1270" y="160" width="470" height="170" rx="18" fill="#fffaf0" stroke="#c05621" stroke-width="2.5"/>
-  <text x="1295" y="197" class="zone">Azure Functions</text>
-  <text x="1295" y="225" class="cardText">Flex Consumption</text>
-  <text x="1295" y="254" class="cardText">Öffentlicher HTTPS-Zugang</text>
-  <text x="1295" y="280" class="cardText">Entra ID · optional IP-Allowlist</text>
-  <text x="1295" y="306" class="cardText">VNet-Integration nur ausgehend</text>
+  <!-- Deployment-Pfeile: eigene Höhen, keine Kreuzungen -->
+  <path d="M280 880 H755" class="purple" marker-end="url(#arrowPurple)"/>
+  <text x="515" y="858" text-anchor="middle" class="label">Job-Poll · HTTPS outbound</text>
 
-  <!-- Foundry Managed VNet -->
-  <rect x="1250" y="380" width="490" height="220" rx="18" fill="#f0fff4" stroke="#2f855a" stroke-width="2" stroke-dasharray="9 7"/>
-  <text x="1275" y="410" class="label">Foundry Managed VNet · Microsoft-managed</text>
-  <rect x="1270" y="425" width="450" height="150" rx="14" fill="#ffffff" stroke="#2f855a" stroke-width="2"/>
-  <text x="1295" y="457" class="cardTitle">Microsoft Foundry</text>
-  <text x="1295" y="484" class="cardText">Public Network Access: Disabled</text>
-  <text x="1295" y="512" class="cardText" font-weight="700">Allow Only Approved Outbound</text>
-  <text x="1295" y="538" class="cardText">Service Tags + Managed PE</text>
-  <text x="1295" y="562" class="cardText">keine FQDN-Regeln / Firewall</text>
+  <path d="M985 880 H1070" class="purple" marker-end="url(#arrowPurple)"/>
+  <path d="M1340 880 H1450" class="green" marker-end="url(#arrowGreen)"/>
+  <text x="1395" y="858" text-anchor="middle" class="small">privat</text>
 
-  <!-- Weitere PaaS-Dienste -->
-  <rect x="1270" y="840" width="470" height="74" rx="14" fill="#ffffff" stroke="#2f855a" stroke-width="2"/>
-  <text x="1295" y="868" class="cardTitle">Storage Account</text>
-  <text x="1295" y="893" class="small">privat · Private Endpoint</text>
+  <path d="M850 930 V1005 H640" class="blue" marker-end="url(#arrowBlue)"/>
+  <text x="745" y="987" text-anchor="middle" class="small">ARM Control Plane</text>
 
-  <rect x="1270" y="950" width="470" height="74" rx="14" fill="#ffffff" stroke="#2f855a" stroke-width="2"/>
-  <text x="1295" y="978" class="cardTitle">Key Vault</text>
-  <text x="1295" y="1003" class="small">privat · Private Endpoint</text>
+  <!-- Querschnitt und Legende -->
+  <rect x="40" y="1130" width="1720" height="70" rx="16" fill="#ffffff" stroke="#cbd5e0" stroke-width="1.5"/>
+  <text x="900" y="1160" text-anchor="middle" class="cardText">Log Analytics · Application Insights · Managed Identity · Azure Budgets und Cost Alerts</text>
+  <text x="900" y="1185" text-anchor="middle" class="small">Runner bei Nichtgebrauch stoppen; Disk und zugeordnete Public IP können weiter kosten</text>
 
-  <rect x="1270" y="1060" width="470" height="74" rx="14" fill="#ffffff" stroke="#2f855a" stroke-width="2"/>
-  <text x="1295" y="1088" class="cardTitle">Terraform State Storage</text>
-  <text x="1295" y="1113" class="small">separat · privat · Versioning · Entra ID</text>
-
-  <rect x="1270" y="1170" width="470" height="60" rx="14" fill="#ffffff" stroke="#9aa5b1" stroke-width="1.5"/>
-  <text x="1295" y="1197" class="cardText">Log Analytics · App Insights · Budgets</text>
-  <text x="1295" y="1219" class="small">Managed Identity überall</text>
-
-  <!-- Verbindungen -->
-  <path d="M340 230 C390 230 400 380 465 380" class="blue" marker-end="url(#arrowBlue)"/>
-  <path d="M200 350 V130 H1220 V245 H1270" class="orange" marker-end="url(#arrowOrange)"/>
-  <text x="710" y="119" text-anchor="middle" class="label" fill="#c05621">Öffentlicher HTTPS-Zugang</text>
-
-  <path d="M605 450 V480 H780 V1104" class="blue"/>
-  <path d="M1270 300 H1220 V700 H780 V625 H745" class="blue" marker-end="url(#arrowBlue)"/>
-  <text x="930" y="685" text-anchor="middle" class="label" fill="#2b6cb0">VNet-Integration · ausgehend</text>
-  <text x="762" y="710" text-anchor="middle" class="small" fill="#2b6cb0" transform="rotate(-90 762 710)">Private DNS · HTTPS 443</text>
-
-  <path d="M780 864 H800" class="blue" marker-end="url(#arrowBlue)"/>
-  <path d="M780 944 H800" class="blue" marker-end="url(#arrowBlue)"/>
-  <path d="M780 1024 H800" class="blue" marker-end="url(#arrowBlue)"/>
-  <path d="M780 1104 H800" class="blue" marker-end="url(#arrowBlue)"/>
-
-  <path d="M1130 864 H1210 V500 H1270" class="green" marker-end="url(#arrowGreen)"/>
-  <path d="M1130 944 H1230 V877 H1270" class="green" marker-end="url(#arrowGreen)"/>
-  <path d="M1130 1024 H1240 V987 H1270" class="green" marker-end="url(#arrowGreen)"/>
-  <path d="M1130 1104 H1270" class="green" marker-end="url(#arrowGreen)"/>
-
-  <!-- Legende -->
-  <line x1="60" y1="1270" x2="105" y2="1270" class="green"/>
-  <text x="120" y="1276" class="small">privat / Private Endpoint</text>
-  <line x1="400" y1="1270" x2="445" y2="1270" class="orange"/>
-  <text x="460" y="1276" class="small">öffentlich</text>
-  <line x1="650" y1="1270" x2="695" y2="1270" class="blue"/>
-  <text x="710" y="1276" class="small">Deployment / VNet-Integration</text>
-  <line x1="1080" y1="1270" x2="1125" y2="1270" stroke="#2f855a" stroke-width="2" stroke-dasharray="7 5"/>
-  <text x="1140" y="1276" class="small">Microsoft-managed</text>
+  <line x1="50" y1="1260" x2="95" y2="1260" class="green"/>
+  <text x="110" y="1266" class="small">privat / Private Endpoint</text>
+  <line x1="390" y1="1260" x2="435" y2="1260" class="orange"/>
+  <text x="450" y="1266" class="small">öffentlich</text>
+  <line x1="640" y1="1260" x2="685" y2="1260" class="blue"/>
+  <text x="700" y="1266" class="small">VNet / ARM</text>
+  <line x1="880" y1="1260" x2="925" y2="1260" class="purple"/>
+  <text x="940" y="1266" class="small">Deployment</text>
+  <line x1="1160" y1="1260" x2="1205" y2="1260" stroke="#2f855a" stroke-width="2" stroke-dasharray="7 5"/>
+  <text x="1220" y="1266" class="small">Microsoft-managed</text>
 </svg>
