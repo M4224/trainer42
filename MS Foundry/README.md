@@ -9,7 +9,7 @@ Kostengünstige, sichere Bereitstellung eines Microsoft-Foundry-Backends (Azure 
 
 **Region:** Alle Ressourcen werden in **swedencentral** erstellt. Das erfüllt auch die Anforderung, dass Function App und integriertes VNet in derselben Region liegen.
 
-**Schreibweisen:** Die folgenden Namen werden exakt wie festgelegt übernommen. `cs`, `mf`, `fm` und `fdy` sind dabei unterschiedliche Kürzel und werden nicht automatisch vereinheitlicht.
+**Schreibweisen:** Die folgenden Namen werden exakt wie festgelegt übernommen. `cs`, `mf` und `fdy` sind dabei unterschiedliche Kürzel und werden nicht automatisch vereinheitlicht.
 
 ### Festgelegt oder bereits vorhanden
 
@@ -18,8 +18,8 @@ Kostengünstige, sichere Bereitstellung eines Microsoft-Foundry-Backends (Azure 
 | Central-Services-RG | `pj-cs-p-rg` | Bereits angelegt |
 | Terraform State Storage | `pjcspsacc` | Bereits angelegt; Hierarchical Namespace disabled |
 | Key Vault | `pj-cs-p-kv` | Bereits angelegt; gemeinsame Nutzung für Central Services und MS Foundry, keine Vault-Trennung |
-| Microsoft Foundry | `pj-cs-p-fdy` | RG `pj-fm-p-rg` |
-| Azure Function App | `pj-mf-p-func` | RG `pj-fm-p-rg` |
+| Microsoft Foundry | `pj-cs-p-fdy` | RG `pj-mf-p-rg` |
+| Azure Function App | `pj-mf-p-func` | RG `pj-mf-p-rg` |
 | Runner-VM | `pj-cs-p-tf-vm` | RG `pj-cs-p-rg` |
 | Runner-Public-IP | `pj-cs-p-tf-pip` | RG `pj-cs-p-rg` |
 | Log Analytics | `m42demo-logs` | RG `demo-monitoring`; bereits angelegt |
@@ -68,7 +68,7 @@ Der vorhandene `pj-cs-p-kv` wird für beide Bereiche verwendet. Die logische Tre
 - Runner-NIC: `pj-cs-p-tf-nic`
 - Runner-NSG: `pj-cs-p-tf-nsg`
 - Deployment-Identität: `pj-cs-p-tf-id`
-- Application Insights: `pj-mf-p-appi` in `pj-fm-p-rg`, workspace-basiert mit `m42demo-logs`
+- Application Insights: `pj-mf-p-appi` in `pj-mf-p-rg`, workspace-basiert mit `m42demo-logs`
 - Foundry Private Endpoint: `pj-cs-p-fdy-pe`
 - Key-Vault-Private-Endpoint: `pj-cs-p-kv-pe`
 - Namen für Function- und Foundry-Storage-Accounts sowie deren Private Endpoints sind noch festzulegen.
