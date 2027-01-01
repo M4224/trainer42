@@ -83,7 +83,7 @@ Die Darstellung trennt externe Systeme, das Kunden-VNet und die außerhalb des V
 
 ## Terraform-Stand
 
-- [Terraform-Konfiguration fuer das Shared VNet](./terraform/vnet/README.md) ist im Repository angelegt.
+- [Terraform-Konfiguration fuer das Shared VNet](./infra/vnet/README.md) ist im Repository angelegt.
 - Enthalten sind nur VNet und die drei Subnets inklusive Functions-Delegierung. Keine VM, Function App, Foundry-Ressource, Private Endpoints oder NSGs.
 - Die Konfiguration wurde noch nicht auf Azure angewendet. Statische Struktur- und CIDR-Pruefungen sind erfolgt; `terraform fmt`, `validate` und `plan` muessen noch in der Zieldumgebung ausgefuehrt werden.
 
