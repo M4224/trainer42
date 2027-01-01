@@ -17,7 +17,7 @@ Kostengünstige, sichere Bereitstellung eines Microsoft-Foundry-Backends (Azure 
 |---|---|---|
 | Central-Services-RG | `pj-cs-p-rg` | Bereits angelegt |
 | Terraform State Storage | `pjcspsacc` | Bereits angelegt; Hierarchical Namespace disabled |
-| Key Vault | `pj-cs-p-kv` | Bereits angelegt; gemeinsame Nutzung für Central Services und MS Foundry, keineVault-Trennung |
+| Key Vault | `pj-cs-p-kv` | Bereits angelegt; gemeinsame Nutzung für Central Services und MS Foundry, keine Vault-Trennung |
 | Microsoft Foundry | `pj-cs-p-fdy` | RG `pj-fm-p-rg` |
 | Azure Function App | `pj-mf-p-func` | RG `pj-fm-p-rg` |
 | Runner-VM | `pj-cs-p-tf-vm` | RG `pj-cs-p-rg` |
@@ -49,7 +49,7 @@ Für Flex Consumption nennt Microsoft `/27` als Mindestgröße für eine einzeln
 
 ### Function Runtime – Vorschlag
 
-**Empfehlung: Node.js 24 LTS auf Linux** für eine schlanke TypeScript-/HTTP-GatewayFunction mit Entra ID und ausgehenden HTTPS-Aufrufen zu Foundry.
+**Empfehlung: Node.js 24 LTS auf Linux** für eine schlanke TypeScript-/HTTP-Gateway-Function mit Entra ID und ausgehenden HTTPS-Aufrufen zu Foundry.
 
 - Node.js 22 wird für ein neues Produktions-Setup nicht mehr empfohlen, weil der Support in Azure Functions am **30.04.2027** endet.
 - **Python 3.13 auf Linux** ist die Alternative, wenn die Function stark das Python Foundry SDK und Agent-Szenarien verwendet.
