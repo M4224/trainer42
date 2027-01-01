@@ -7,51 +7,71 @@ Kostengünstige, sichere Bereitstellung eines Microsoft-Foundry-Backends (Azure 
 
 ## Objektnamen
 
-**Schemata:** `pj` = Projekt, `cs` = Central Services, `mf` = MS Foundry, `p` = Production. Ressourcentypen werden mit Kürzeln wie `rg`, `vnet`, `snet`, `nsg`, `kv` und `sacc` ergänzt.
+**Region:** Alle Ressourcen werden in **swedencentral** erstellt. Das erfüllt auch die Anforderung, dass Function App und integriertes VNet in derselben Region liegen.
 
-### Festgelegt und bereits angelegt
+**Schreibweisen:** Die folgenden Namen werden exakt wie festgelegt übernommen. `cs`, `mf`, `fm` und `fdy` sind dabei unterschiedliche Kürzel und werden nicht automatisch vereinheitlicht.
 
-| Objekt | Name | Bemerkung |
+### Festgelegt oder bereits vorhanden
+
+| Objekt | Name | Resource Group / Bemerkung |
 |---|---|---|
-| Resource Group für zentrale Services | `pj-cs-p-rg` | Bereits angelegt |
-| Terraform State Storage Account | `pjcspsacc` | Bereits angelegt; Hierarchical Namespace disabled, also klassisches Blob Storage |
+| Central-Services-RG | `pj-cs-p-rg` | Bereits angelegt |
+| Terraform State Storage | `pjcspsacc` | Bereits angelegt; Hierarchical Namespace disabled |
+| Key Vault | `pj-cs-p-kv` | Bereits angelegt; gemeinsame Nutzung für Central Services und MS Foundry, keineVault-Trennung |
+| Microsoft Foundry | `pj-cs-p-fdy` | RG `pj-fm-p-rg` |
+| Azure Function App | `pj-mf-p-func` | RG `pj-fm-p-rg` |
+| Runner-VM | `pj-cs-p-tf-vm` | RG `pj-cs-p-rg` |
+| Runner-Public-IP | `pj-cs-p-tf-pip` | RG `pj-cs-p-rg` |
+| Log Analytics | `m42demo-logs` | RG `demo-monitoring`; bereits angelegt |
 
-### Vorschlag für zentrale Services
+### Akzeptierte Namen für Shared VNet und Subnets
 
-| Objekt | Vorgeschlagener Name |
+| Objekt | Name |
 |---|---|
-| Terraform State Container | `tfstate` |
-| Terraform State Key | `ms-foundry/p.tfstate` |
 | Shared VNet | `pj-cs-p-vnet` |
 | Runner-Subnet | `pj-cs-p-runner-snet` |
 | Functions-Integration-Subnet | `pj-cs-p-func-snet` |
 | Private-Endpoint-Subnet | `pj-cs-p-pe-snet` |
-| Runner-VM | `pj-cs-p-tf-vm` |
-| Runner-NIC | `pj-cs-p-tf-nic` |
-| Runner-Public-IP | `pj-cs-p-tf-pip` |
-| Runner-NSG | `pj-cs-p-tf-nsg` |
-| Deployment-Identität | `pj-cs-p-tf-id` |
-| Zentraler Log Analytics Workspace | `pj-cs-p-log` |
-| Zentrales Budget | `pj-cs-p-budget` |
 
-### Vorschlag für die MS-Foundry-Workload
+### IP-Ranges – Vorschlag
 
-| Objekt | Vorgeschlagener Name |
-|---|---|
-| Workload Resource Group | `pj-mf-p-rg` |
-| Microsoft Foundry Account | `pj-mf-p-foundry` |
-| Azure Function App | `pj-mf-p-func` |
-| Function Storage Account | `pjmfpfuncsacc` |
-| Foundry Storage Account | `pjmfpsacc` |
-| Key Vault | `pj-mf-p-kv` |
-| Application Insights | `pj-mf-p-appi` |
-| Foundry Private Endpoint | `pj-mf-p-foundry-pe` |
-| Storage Private Endpoint | `pj-mf-p-storage-pe` |
-| Key Vault Private Endpoint | `pj-mf-p-kv-pe` |
+| Objekt | CIDR | Nutzbare Adressen | Begründung |
+|---|---|---:|---|
+| Shared VNet | `10.42.0.0/16` | – | Projektbezogener, gut merkbarer Bereich mit Reserve |
+| `pj-cs-p-runner-snet` | `10.42.10.0/26` | 59 | Großzügig für Runner-VM und spätere weitere Runner |
+| `pj-cs-p-func-snet` | `10.42.20.0/26` | 59 | Reserve für Flex-Gateway-Pool und zusätzliche Function Apps |
+| `pj-cs-p-pe-snet` | `10.42.30.0/26` | 59 | Reserve für Foundry, Storage, Key Vault, State und spätere Private Endpoints |
+| Reserve für spätere Integration/Agents | `10.42.40.0/24` | 251 | Noch nicht als Subnet angelegt |
 
-**Annahme zur Netztrennung:** Ein gemeinsames VNet in `pj-cs-p-rg` für Runner, Functions-Integration und Private Endpoints vermeidet VNet-Peering. Die Workload-Ressourcen liegen in `pj-mf-p-rg` und werden privat an dieses VNet angebunden.
+Azure reserviert pro Subnet fünf Adressen. Vor der Erstellung muss `10.42.0.0/16` gegen vorhandene Azure-VNets, VPN-/ExpressRoute-Netze und on-premises Netze auf Überschneidungen geprüft werden.
 
-**Namenshinweise:** Globale Namen wie Storage Accounts, Key Vault, Function App und Foundry Account sind vor dem Deployment auf Verfügbarkeit zu prüfen und bei Bedarf mit einem kurzen Suffix zu ergänzen. Private-DNS-Zonennamen werden von Microsoft vorgegeben und nicht frei vergeben.
+Für Flex Consumption nennt Microsoft `/27` als Mindestgröße für eine einzelne App und `/26` für mehrere Apps oder hohe Skalierung. Gewählt wird `/26`, weil Adressreserve hier keine zusätzlichen Kosten verursacht. ([Microsoft Learn: Subnet Sizing](https://learn.microsoft.com/en-us/azure/azure-functions/flex-consumption-how-to#subnet-sizing-and-requirements))
+
+### Function Runtime – Vorschlag
+
+**Empfehlung: Node.js 24 LTS auf Linux** für eine schlanke TypeScript-/HTTP-GatewayFunction mit Entra ID und ausgehenden HTTPS-Aufrufen zu Foundry.
+
+- Node.js 22 wird für ein neues Produktions-Setup nicht mehr empfohlen, weil der Support in Azure Functions am **30.04.2027** endet.
+- **Python 3.13 auf Linux** ist die Alternative, wenn die Function stark das Python Foundry SDK und Agent-Szenarien verwendet.
+- Die endgültige Runtime sollte zusammen mit der ersten Function-Implementierung festgelegt werden.
+
+([Microsoft Learn: Supported Languages](https://learn.microsoft.com/en-us/azure/azure-functions/supported-languages))
+
+### Gemeinsamer Key Vault
+
+Der vorhandene `pj-cs-p-kv` wird für beide Bereiche verwendet. Die logische Trennung erfolgt über **RBAC-Rollenzuweisungen** und eindeutige Secret-Präfixe wie `cs-` und `mf-`, nicht über separate Vaults.
+
+### Weiter offene Namen und Vorschläge
+
+- State Container: `tfstate`
+- State Key: `ms-foundry/p.tfstate`
+- Runner-NIC: `pj-cs-p-tf-nic`
+- Runner-NSG: `pj-cs-p-tf-nsg`
+- Deployment-Identität: `pj-cs-p-tf-id`
+- Application Insights: `pj-mf-p-appi` in `pj-fm-p-rg`, workspace-basiert mit `m42demo-logs`
+- Foundry Private Endpoint: `pj-cs-p-fdy-pe`
+- Key-Vault-Private-Endpoint: `pj-cs-p-kv-pe`
+- Namen für Function- und Foundry-Storage-Accounts sowie deren Private Endpoints sind noch festzulegen.
 
 ## Architektur-Überblick
 
