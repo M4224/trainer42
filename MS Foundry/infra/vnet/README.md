@@ -2,6 +2,10 @@
 
 Dieser Ordner erstellt ausschliesslich das Shared VNet und drei Subnets in der vorhandenen Resource Group `pj-cs-p-rg` in `swedencentral`.
 
+## Deployment-Stand
+
+Am **2027-01-01** wurde die Konfiguration über Azure Cloud Shell angewendet: **4 Ressourcen erstellt, 0 geändert, 0 gelöscht**. Ein anschließender `terraform plan` meldete **No changes**.
+
 ## Enthalten
 
 - `pj-cs-p-vnet` mit `10.42.0.0/16`

@@ -16,12 +16,12 @@ Kostengünstige, sichere Bereitstellung eines Microsoft-Foundry-Backends (Azure 
 | Objekt | Name | Resource Group / Bemerkung |
 |---|---|---|
 | Central-Services-RG | `pj-cs-p-rg` | Bereits angelegt |
-| Terraform State Storage | `pjcspsacc` | Bereits angelegt; Hierarchical Namespace disabled |
+| Terraform State Storage | `pjcspsacc` | Bereits angelegt; Container `tfstate` vorhanden; Hierarchical Namespace disabled |
 | Key Vault | `pj-cs-p-kv` | Bereits angelegt; gemeinsame Nutzung für Central Services und MS Foundry, keine Vault-Trennung |
 | Microsoft Foundry | `pj-cs-p-fdy` | RG `pj-mf-p-rg` |
 | Azure Function App | `pj-mf-p-func` | RG `pj-mf-p-rg` |
-| Runner-VM | `pj-cs-p-tf-vm` | RG `pj-cs-p-rg` |
-| Runner-Public-IP | `pj-cs-p-tf-pip` | RG `pj-cs-p-rg` |
+| Runner-VM | `pj-cs-p-tf-vm` | Zurückgestellt; aktuell keine VM, Deployment über Cloud Shell |
+| Runner-Public-IP | `pj-cs-p-tf-pip` | Zurückgestellt; nicht erstellt |
 | Log Analytics | `m42demo-logs` | RG `demo-monitoring`; bereits angelegt |
 
 ### Akzeptierte Namen für Shared VNet und Subnets
@@ -33,7 +33,15 @@ Kostengünstige, sichere Bereitstellung eines Microsoft-Foundry-Backends (Azure 
 | Functions-Integration-Subnet | `pj-cs-p-func-snet` |
 | Private-Endpoint-Subnet | `pj-cs-p-pe-snet` |
 
-### IP-Ranges – Vorschlag
+### Akzeptierte Namen für die erste NSG-Baseline
+
+| Objekt | Name |
+|---|---|
+| Runner-NSG | `pj-cs-p-tf-nsg` |
+| Functions-NSG | `pj-cs-p-func-nsg` |
+| Private-Endpoint-NSG | Noch nicht festgelegt |
+
+### IP-Ranges: angewendet
 
 | Objekt | CIDR | Nutzbare Adressen | Begründung |
 |---|---|---:|---|
@@ -63,14 +71,12 @@ Der vorhandene `pj-cs-p-kv` wird für beide Bereiche verwendet. Die logische Tre
 
 ### Weiter offene Namen und Vorschläge
 
-- State Container: `tfstate`
-- State Key: `ms-foundry/p.tfstate`
 - Runner-NIC: `pj-cs-p-tf-nic`
-- Runner-NSG: `pj-cs-p-tf-nsg`
 - Deployment-Identität: `pj-cs-p-tf-id`
 - Application Insights: `pj-mf-p-appi` in `pj-mf-p-rg`, workspace-basiert mit `m42demo-logs`
 - Foundry Private Endpoint: `pj-cs-p-fdy-pe`
 - Key-Vault-Private-Endpoint: `pj-cs-p-kv-pe`
+- Private-Endpoint-NSG: noch nicht festgelegt
 - Namen für Function- und Foundry-Storage-Accounts sowie deren Private Endpoints sind noch festzulegen.
 
 ## Architektur-Überblick
@@ -83,9 +89,12 @@ Die Darstellung trennt externe Systeme, das Kunden-VNet und die außerhalb des V
 
 ## Terraform-Stand
 
-- [Terraform-Konfiguration fuer das Shared VNet](./infra/vnet/README.md) ist im Repository angelegt.
-- Enthalten sind nur VNet und die drei Subnets inklusive Functions-Delegierung. Keine VM, Function App, Foundry-Ressource, Private Endpoints oder NSGs.
-- Die Konfiguration wurde noch nicht auf Azure angewendet. Statische Struktur- und CIDR-Pruefungen sind erfolgt; `terraform fmt`, `validate` und `plan` muessen noch in der Zieldumgebung ausgefuehrt werden.
+- [Terraform-Konfiguration fuer das Shared VNet](./infra/vnet/README.md) wurde am **2027-01-01** angewendet. Es wurden **4 Ressourcen** erstellt; ein anschließender `terraform plan` meldete **No changes**.
+- Enthalten sind `pj-cs-p-vnet` und die drei Subnets inklusive Functions-Delegierung.
+- [NSG-Baseline](./infra/nsg/README.md) ist im Repository angelegt, aber **noch nicht angewendet**. Sie enthält die Runner- und Functions-NSG inklusive Subnet-Zuordnungen.
+- Die Runner-NSG denied eingehenden Traffic vollständig. Für Functions bleiben vorerst die Azure-Standardregeln aktiv, weil die externe Outbound-Matrix noch nicht final inventarisiert ist.
+- Eine Private-Endpoint-NSG ist bewusst noch nicht enthalten. Vorher müssen die Private-Endpoint-Netzwerkrichtlinien und dienstspezifischen Portanforderungen festgelegt werden.
+- Beide Konfigurationen erstellen **keine Runner-VM, Function App, Foundry-Ressource oder Private Endpoints**.
 
 ## Entscheidungen
 
@@ -99,8 +108,8 @@ Die Darstellung trennt externe Systeme, das Kunden-VNet und die außerhalb des V
 - Foundry ist PaaS und wird über **Private Endpoints + Managed VNet** angebunden; öffentlicher Netzwerkzugriff wird deaktiviert.
 - **Storage Account** und **Key Vault** ebenfalls nur über Private Endpoints erreichbar, Public Access aus.
 - **Einzige öffentlich eingehend erreichbare Anwendungskomponente:** Azure Functions mit obligatorischer **Entra-ID-Authentifizierung**, optional **IP-Allowlist**.
-- Der Runner besitzt eine öffentliche IP **ausschließlich für ausgehenden Traffic**; eine NSG denied eingehenden Traffic vollständig.
-- Functions erhält **VNet-Integration in ein eigenes, delegiertes Subnet**. Private Endpoints liegen in einem separaten Subnet.
+- Ein späterer Runner soll eine öffentliche IP **ausschließlich für ausgehenden Traffic** erhalten; eingehender Traffic wird vollständig denied. Derzeit existiert keine Runner-VM.
+- Functions soll die **VNet-Integration in ein eigenes, delegiertes Subnet** erhalten. Private Endpoints liegen in einem separaten Subnet.
 - Durchgängig **Managed Identity**; Secrets ausschließlich im Key Vault, keine Schlüssel im Code.
 
 ### 3. Ressourcen
@@ -110,7 +119,6 @@ Die Darstellung trennt externe Systeme, das Kunden-VNet und die außerhalb des V
 - Storage Account (privat)
 - Key Vault (privat)
 - VNet mit getrennten Subnets für Runner, Functions-Integration und Private Endpoints
-- Self-hosted Runner-VM mit Public IP nur für Outbound und NSG Inbound deny
 - Separater Terraform-State-Storage (privat)
 - NSGs und Private DNS Zones
 - Azure Functions (Flex Consumption) mit VNet-Integration
@@ -119,6 +127,7 @@ Die Darstellung trennt externe Systeme, das Kunden-VNet und die außerhalb des V
 - Azure Budgets + Cost Alerts
 
 **Bewusst nicht enthalten (später optional):**
+- Self-hosted Runner-VM und Public IP; aktuell Deployment über Azure Cloud Shell
 - Azure AI Search (für RAG)
 - Container Registry (eigene Images)
 - Defender for Cloud
@@ -139,22 +148,21 @@ Die Darstellung trennt externe Systeme, das Kunden-VNet und die außerhalb des V
 - Das Managed-VNet-Feature selbst ist kostenlos; **Private Link und Datenübertragung können weiterhin Kosten verursachen**.
 - Vor dem Deployment müssen die tatsächlich benötigten Service Tags und FQDNs für das geplante Agent-Setup validiert werden. Falls FQDN-Regeln erforderlich sind, ist die Firewall-Entscheidung (Basic oder Standard) vorher erneut zu treffen.
 
-### 5. Terraform-Deployment – Cheap-Empfehlung
-- **Self-hosted Linux-Runner-VM** in einem eigenen Subnet **runner**.
-- **Public IP nur für ausgehenden Traffic**; NSG mit **Inbound deny** und keinen geöffneten eingehenden Ports.
-- Initial **kein Bastion, kein NAT Gateway und keine Firewall**.
-- Der Runner benötigt ausgehend Zugriff auf GitHub, Azure Resource Manager sowie private State- und Daten-Endpoints. Die Public IP ist die gewählte explizite Outbound-Methode.
-- Administration primär durch reproduzierbares Neu-Deployment mit Terraform statt dauerhaftem SSH. Bei interaktivem Bedarf später VPN, Jump Host oder Bastion.
-- **Terraform State** in einem separaten privaten Storage Account mit Private Endpoint, Entra ID, Versioning, Soft Delete und nativem Locking.
-- **AzureRM plus AzAPI** für Foundry und neuere Network-Properties; Authentifizierung per Managed Identity oder GitHub OIDC.
-- Kosten entstehen durch VM, Disk, Public IP, Private Link und Datenübertragung. Start/Stop spart Compute; Disk und eine zugeordnete Public IP können weiter kosten.
+### 5. Terraform-Deployment: aktuell Cloud Shell
+- **Aktuell:** manuelle Deployments über **Azure Cloud Shell** mit Entra ID. Es wird keine Runner-VM benötigt.
+- Initial **keine Runner-VM, keine Public IP, kein Bastion, kein NAT Gateway und keine Firewall**.
+- Die Cloud Shell benötigt Netzwerkzugriff auf ARM und den State-Storage. Temporäre IP-Freigaben am Storage werden nach den Deployment-Arbeiten wieder entfernt.
+- **Terraform State** liegt in `pjcspsacc`, Container `tfstate`, mit Entra ID und nativem Locking. Versioning und Soft Delete bleiben Anforderungen an den State-Storage.
+- State Keys: `ms-foundry/vnet.tfstate` und `ms-foundry/nsg.tfstate`.
+- **AzureRM plus AzAPI** für Foundry und neuere Network-Properties.
+- Später bei Bedarf Umstellung auf GitHub Actions mit OIDC oder einen self-hosted Runner mit Managed Identity. Dann werden Runner-Outbound und NSG-Regeln gesondert getestet.
 
 ## Offene Punkte / nächste Schritte
 - Benötigte Service Tags und FQDNs für das konkrete Foundry-/Agent-Setup dokumentieren und testen
 - Externe Internet-Abhängigkeiten der Function inventarisieren
 - IP-Allowlist für Functions: ja/nein und welche CIDRs?
 - Region und Redundanz (LRS/ZRS) festlegen
-- Subnet-Größen und Delegierung für Functions festlegen
 - Terraform-Pipeline mit GitHub Actions, OIDC oder Managed Identity und privatem State umsetzen
-- Runner-Outbound zu GitHub und ARM sowie NSG Inbound deny testen
+- NSG-Baseline deployen und anschließend die Functions-Outbound-Matrix festlegen
+- Private-Endpoint-Netzwerkrichtlinien und dienstspezifische Portanforderungen festlegen
 - Schwellenwerte für Budgets/Cost Alerts definieren
