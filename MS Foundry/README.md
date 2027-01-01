@@ -5,6 +5,54 @@ Stand: 2027-01-01
 ## Ziel
 Kostengünstige, sichere Bereitstellung eines Microsoft-Foundry-Backends (Azure AI Foundry) mit einem schlanken, öffentlichen Endpoint.
 
+## Objektnamen
+
+**Schemata:** `pj` = Projekt, `cs` = Central Services, `mf` = MS Foundry, `p` = Production. Ressourcentypen werden mit Kürzeln wie `rg`, `vnet`, `snet`, `nsg`, `kv` und `sacc` ergänzt.
+
+### Festgelegt und bereits angelegt
+
+| Objekt | Name | Bemerkung |
+|---|---|---|
+| Resource Group für zentrale Services | `pj-cs-p-rg` | Bereits angelegt |
+| Terraform State Storage Account | `pjcspsacc` | Bereits angelegt; Hierarchical Namespace disabled, also klassisches Blob Storage |
+
+### Vorschlag für zentrale Services
+
+| Objekt | Vorgeschlagener Name |
+|---|---|
+| Terraform State Container | `tfstate` |
+| Terraform State Key | `ms-foundry/p.tfstate` |
+| Shared VNet | `pj-cs-p-vnet` |
+| Runner-Subnet | `pj-cs-p-runner-snet` |
+| Functions-Integration-Subnet | `pj-cs-p-func-snet` |
+| Private-Endpoint-Subnet | `pj-cs-p-pe-snet` |
+| Runner-VM | `pj-cs-p-tf-vm` |
+| Runner-NIC | `pj-cs-p-tf-nic` |
+| Runner-Public-IP | `pj-cs-p-tf-pip` |
+| Runner-NSG | `pj-cs-p-tf-nsg` |
+| Deployment-Identität | `pj-cs-p-tf-id` |
+| Zentraler Log Analytics Workspace | `pj-cs-p-log` |
+| Zentrales Budget | `pj-cs-p-budget` |
+
+### Vorschlag für die MS-Foundry-Workload
+
+| Objekt | Vorgeschlagener Name |
+|---|---|
+| Workload Resource Group | `pj-mf-p-rg` |
+| Microsoft Foundry Account | `pj-mf-p-foundry` |
+| Azure Function App | `pj-mf-p-func` |
+| Function Storage Account | `pjmfpfuncsacc` |
+| Foundry Storage Account | `pjmfpsacc` |
+| Key Vault | `pj-mf-p-kv` |
+| Application Insights | `pj-mf-p-appi` |
+| Foundry Private Endpoint | `pj-mf-p-foundry-pe` |
+| Storage Private Endpoint | `pj-mf-p-storage-pe` |
+| Key Vault Private Endpoint | `pj-mf-p-kv-pe` |
+
+**Annahme zur Netztrennung:** Ein gemeinsames VNet in `pj-cs-p-rg` für Runner, Functions-Integration und Private Endpoints vermeidet VNet-Peering. Die Workload-Ressourcen liegen in `pj-mf-p-rg` und werden privat an dieses VNet angebunden.
+
+**Namenshinweise:** Globale Namen wie Storage Accounts, Key Vault, Function App und Foundry Account sind vor dem Deployment auf Verfügbarkeit zu prüfen und bei Bedarf mit einem kurzen Suffix zu ergänzen. Private-DNS-Zonennamen werden von Microsoft vorgegeben und nicht frei vergeben.
+
 ## Architektur-Überblick
 
 ![MS-Foundry-Architektur](./architecture.svg)
