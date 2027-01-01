@@ -36,20 +36,10 @@ resource "azapi_resource" "shared_storage" {
   }
 }
 
-resource "azapi_resource" "blob_service" {
-  type      = "Microsoft.Storage/storageAccounts/blobServices@2023-05-01"
-  name      = "default"
-  parent_id = azapi_resource.shared_storage.id
-
-  body = {
-    properties = {}
-  }
-}
-
 resource "azapi_resource" "deployment_container" {
   type      = "Microsoft.Storage/storageAccounts/blobServices/containers@2023-05-01"
   name      = var.deployment_container_name
-  parent_id = azapi_resource.blob_service.id
+  parent_id = "${azapi_resource.shared_storage.id}/blobServices/default"
 
   body = {
     properties = {
