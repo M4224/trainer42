@@ -109,10 +109,11 @@
   <!-- Runner-Subnet -->
   <rect x="730" y="780" width="280" height="180" rx="16" class="subnet"/>
   <text x="750" y="810" class="label">subnet: runner</text>
-  <rect x="755" y="830" width="230" height="100" rx="14" fill="#f3e8ff" stroke="#6b46c1" stroke-width="2"/>
+  <rect x="755" y="830" width="230" height="110" rx="14" fill="#f3e8ff" stroke="#6b46c1" stroke-width="2"/>
   <text x="870" y="858" text-anchor="middle" class="cardTitle">Self-hosted Runner VM</text>
   <text x="870" y="883" text-anchor="middle" class="small">Linux · Terraform · Azure CLI</text>
-  <text x="870" y="907" text-anchor="middle" class="small">Public IP nur Outbound · NSG deny inbound</text>
+  <text x="870" y="904" text-anchor="middle" class="small">Public IP nur Outbound</text>
+  <text x="870" y="925" text-anchor="middle" class="small">NSG: Inbound deny</text>
 
   <!-- ARM außerhalb des VNet, eigene untere Pfeilbahn -->
   <rect x="340" y="960" width="300" height="100" rx="16" fill="#ffffff" stroke="#4c78a8" stroke-width="2"/>
@@ -155,7 +156,7 @@
   <path d="M1340 880 H1450" class="green" marker-end="url(#arrowGreen)"/>
   <text x="1395" y="858" text-anchor="middle" class="small">privat</text>
 
-  <path d="M850 930 V1005 H640" class="blue" marker-end="url(#arrowBlue)"/>
+  <path d="M850 940 V1005 H640" class="blue" marker-end="url(#arrowBlue)"/>
   <text x="745" y="987" text-anchor="middle" class="small">ARM Control Plane</text>
 
   <!-- Querschnitt und Legende -->
